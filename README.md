@@ -21,7 +21,7 @@ Until the package is on Packagist, add a VCS repository to your project's `compo
   "repositories": [
     {
       "type": "vcs",
-      "url": "https://github.com/OWNER/notifyme-laravel"
+      "url": "https://github.com/vaporinua-vg/notifyme-laravel"
     }
   ],
   "require": {
