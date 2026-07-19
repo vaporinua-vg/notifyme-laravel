@@ -2,6 +2,9 @@
 
 Official Laravel client for [NotifyMe](https://test.upfine.app/) — send events from your app and deliver them as iOS push notifications.
 
+**Packagist:** [notifyme/laravel](https://packagist.org/packages/notifyme/laravel)  
+**GitHub:** [vaporinua-vg/notifyme-laravel](https://github.com/vaporinua-vg/notifyme-laravel)
+
 ## Requirements
 
 - PHP 8.2+
@@ -12,22 +15,6 @@ Official Laravel client for [NotifyMe](https://test.upfine.app/) — send events
 ```bash
 composer require notifyme/laravel
 php artisan vendor:publish --tag=notifyme-config
-```
-
-Until the package is on Packagist, add a VCS repository to your project's `composer.json`:
-
-```json
-{
-  "repositories": [
-    {
-      "type": "vcs",
-      "url": "https://github.com/vaporinua-vg/notifyme-laravel"
-    }
-  ],
-  "require": {
-    "notifyme/laravel": "^1.0"
-  }
-}
 ```
 
 ## Configure
