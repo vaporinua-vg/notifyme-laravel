@@ -1,0 +1,29 @@
+<?php
+
+namespace NotifyMe\Laravel\Exceptions;
+
+use RuntimeException;
+
+class NotifyMeException extends RuntimeException
+{
+    /** @var array<string, mixed> */
+    public array $responseBody;
+
+    public int $status;
+
+    /**
+     * @param  array<string, mixed>  $body
+     */
+    public static function fromResponse(int $status, array $body): self
+    {
+        $message = is_string($body['message'] ?? null)
+            ? $body['message']
+            : 'NotifyMe API request failed.';
+
+        $exception = new self($message.' (HTTP '.$status.')');
+        $exception->status = $status;
+        $exception->responseBody = $body;
+
+        return $exception;
+    }
+}
