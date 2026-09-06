@@ -13,6 +13,8 @@ class PendingEvent
     /** @var array<string, mixed>|null */
     protected ?array $data = null;
 
+    protected ?string $idempotencyKey = null;
+
     public function __construct(
         protected Client $client,
         protected string $event,
@@ -50,7 +52,19 @@ class PendingEvent
     }
 
     /**
-     * @return array{success: bool, event_id: string}
+     * Make this event replay-safe. Pass the identifier the source system
+     * already has — an order id, a webhook id — and NotifyMe will collapse
+     * repeated deliveries of it into one notification.
+     */
+    public function idempotencyKey(string $key): static
+    {
+        $this->idempotencyKey = $key;
+
+        return $this;
+    }
+
+    /**
+     * @return array{success: bool, event_id: string, push_status?: string, replayed?: bool}
      */
     public function send(): array
     {
@@ -65,6 +79,6 @@ class PendingEvent
             $payload['data'] = $this->data;
         }
 
-        return $this->client->send($payload);
+        return $this->client->send($payload, $this->idempotencyKey);
     }
 }

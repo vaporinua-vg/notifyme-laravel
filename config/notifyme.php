@@ -32,8 +32,17 @@ return [
     |--------------------------------------------------------------------------
     | HTTP
     |--------------------------------------------------------------------------
+    |
+    | Retries apply only to transient failures — connection errors, 429 and
+    | 5xx. Rejected credentials or failed validation fail immediately, since
+    | repeating them changes nothing.
+    |
     */
 
     'timeout' => (int) env('NOTIFYME_TIMEOUT', 10),
+
+    'retries' => (int) env('NOTIFYME_RETRIES', 3),
+
+    'retry_delay' => (int) env('NOTIFYME_RETRY_DELAY', 200),
 
 ];

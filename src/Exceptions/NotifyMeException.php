@@ -6,10 +6,16 @@ use RuntimeException;
 
 class NotifyMeException extends RuntimeException
 {
-    /** @var array<string, mixed> */
-    public array $responseBody;
+    /**
+     * Defaults matter: the exception is also thrown for configuration and
+     * connection problems, where there is no response to report.
+     *
+     * @var array<string, mixed>
+     */
+    public array $responseBody = [];
 
-    public int $status;
+    /** Zero when the request never produced an HTTP response. */
+    public int $status = 0;
 
     /**
      * @param  array<string, mixed>  $body

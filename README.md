@@ -57,13 +57,70 @@ NotifyMe::send([
 ]);
 ```
 
-Response:
+Response (`202 Accepted`):
 
 ```php
-['success' => true, 'event_id' => '...']
+[
+    'success' => true,
+    'event_id' => '...',
+    'push_status' => 'queued',
+    'replayed' => false,
+]
 ```
 
-On HTTP errors the client throws `NotifyMe\Laravel\Exceptions\NotifyMeException`.
+`202`, not `201`: NotifyMe stores the event and delivers the push on its own
+queue, so your request isn't held open waiting on Apple.
+
+## Replayed webhooks
+
+Shopify, Stripe and WooCommerce resend a webhook when they don't get a fast
+answer. Pass the identifier the source system already has and repeated
+deliveries collapse into one notification instead of one push per attempt:
+
+```php
+NotifyMe::event('order.created')
+    ->title('New order')
+    ->message("Order #{$order->id}")
+    ->idempotencyKey("shopify-order-{$order->id}")
+    ->send();
+```
+
+A replay answers `200` with `'replayed' => true`. Keys are scoped per project.
+
+## Retries and errors
+
+Connection failures, `429` and `5xx` are retried automatically (3 attempts,
+200 ms apart by default). Rejected credentials and validation errors fail
+immediately, because repeating them changes nothing.
+
+```env
+NOTIFYME_TIMEOUT=10
+NOTIFYME_RETRIES=3
+NOTIFYME_RETRY_DELAY=200
+```
+
+Everything that still fails throws `NotifyMe\Laravel\Exceptions\NotifyMeException`,
+carrying `->status` and `->responseBody`:
+
+```php
+use NotifyMe\Laravel\Exceptions\NotifyMeException;
+
+try {
+    NotifyMe::event('order.created')->title('New order')->message('...')->send();
+} catch (NotifyMeException $e) {
+    report($e);   // $e->status, $e->responseBody
+}
+```
+
+Sending from a queued job is still a good idea — it keeps a NotifyMe outage
+from failing the request that triggered it.
+
+## Tests
+
+```bash
+composer install
+vendor/bin/phpunit
+```
 
 ## Security
 

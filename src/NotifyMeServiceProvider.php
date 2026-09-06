@@ -16,6 +16,8 @@ class NotifyMeServiceProvider extends ServiceProvider
                 apiKey: (string) $app['config']->get('notifyme.api_key'),
                 apiSecret: (string) $app['config']->get('notifyme.api_secret'),
                 timeout: (int) $app['config']->get('notifyme.timeout', 10),
+                retries: (int) $app['config']->get('notifyme.retries', 3),
+                retryDelay: (int) $app['config']->get('notifyme.retry_delay', 200),
             );
         });
 
