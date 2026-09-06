@@ -48,7 +48,7 @@ NotifyMe::event('order.paid')
     ->send();
 ```
 
-`image()` is the lead picture (inbox thumbnail + event header). `section()`
+`image()` is a picture on the first card (and the inbox thumbnail). `section()`
 appends a titled card — call it once per card, in the order you want them
 shown. Pictures must be **HTTPS URLs**: the 8 KB `data` cap cannot carry
 file bytes, so the app loads them from the URL.

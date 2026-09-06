@@ -52,8 +52,8 @@ class PendingEvent
     }
 
     /**
-     * Lead picture for the event. HTTPS URL only — the 8 KB payload cap
-     * cannot carry the bytes, so the app loads the image from the URL.
+     * Picture on the first card (and the inbox thumbnail). HTTPS URL only —
+     * the 8 KB payload cap cannot carry the bytes, so the app loads it.
      */
     public function image(string $url): static
     {
