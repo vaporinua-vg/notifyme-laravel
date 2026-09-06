@@ -154,6 +154,37 @@ class ClientTest extends TestCase
         Http::assertSentCount(3);
     }
 
+    public function test_image_and_section_helpers_build_the_payload_the_app_reads(): void
+    {
+        Http::fake(['*' => Http::response($this->accepted(), 202)]);
+
+        NotifyMe::event('order.paid')
+            ->title('Order paid')
+            ->message('Order #10492')
+            ->image('https://cdn.shop.test/hero.jpg')
+            ->section('Customer', [
+                ['label' => 'Name', 'value' => 'Alex'],
+            ], 'person.fill')
+            ->section('Order', [
+                ['label' => 'Tee', 'value' => 'Heavyweight tee', 'image' => 'https://cdn.shop.test/tee.jpg'],
+            ], 'bag.fill', [
+                'https://cdn.shop.test/tee.jpg',
+                'https://cdn.shop.test/shoes.jpg',
+            ])
+            ->send();
+
+        Http::assertSent(function (Request $request): bool {
+            return $request['data']['image'] === 'https://cdn.shop.test/hero.jpg'
+                && $request['data']['sections'][0]['title'] === 'Customer'
+                && $request['data']['sections'][0]['icon'] === 'person.fill'
+                && $request['data']['sections'][1]['images'] === [
+                    'https://cdn.shop.test/tee.jpg',
+                    'https://cdn.shop.test/shoes.jpg',
+                ]
+                && $request['data']['sections'][1]['fields'][0]['image'] === 'https://cdn.shop.test/tee.jpg';
+        });
+    }
+
     public function test_a_plain_array_can_be_sent_directly(): void
     {
         Http::fake(['*' => Http::response($this->accepted(), 202)]);

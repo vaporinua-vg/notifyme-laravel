@@ -32,6 +32,30 @@ Get both values in the NotifyMe dashboard → Project. The **secret is shown onl
 ```php
 use NotifyMe\Laravel\Facades\NotifyMe;
 
+NotifyMe::event('order.paid')
+    ->title('Order paid')
+    ->message('Order #10492 · €248.00')
+    ->image('https://cdn.shop.example/hero.jpg')
+    ->section('Customer', [
+        ['label' => 'Name', 'value' => 'Alex Morgan'],
+    ], 'person.fill')
+    ->section('Order', [
+        ['label' => 'Tee', 'value' => 'Heavyweight · L', 'image' => 'https://cdn.shop.example/tee.jpg'],
+    ], 'bag.fill', [
+        'https://cdn.shop.example/tee.jpg',
+        'https://cdn.shop.example/shoes.jpg',
+    ])
+    ->send();
+```
+
+`image()` is the lead picture (inbox thumbnail + event header). `section()`
+appends a titled card — call it once per card, in the order you want them
+shown. Pictures must be **HTTPS URLs**: the 8 KB `data` cap cannot carry
+file bytes, so the app loads them from the URL.
+
+A plain array still works if you already have the JSON:
+
+```php
 NotifyMe::event('order.created')
     ->title('New order')
     ->message('Order #1234 received')
